@@ -1,0 +1,17 @@
+{
+  "name": "getproject",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GetProject — aplikasi administrasi project masuk, uang keluar, pembelian barang, kas bon, biaya jasa",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "pdf-parse": "^1.1.1"
+  }
+}

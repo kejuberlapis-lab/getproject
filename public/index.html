@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GetProject</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/logo.svg">
+<style>
+:root { --bg:#f3f4f6; --card:#fff; --text:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --danger:#dc2626; --ok:#16a34a; }
+* { box-sizing:border-box; }
+body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+.hidden { display:none !important; }
+h1 { font-size:20px; margin:0 0 4px; }
+h2 { font-size:16px; margin:0; }
+button,.btn { font:inherit; padding:8px 14px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; text-decoration:none; display:inline-block; }
+button.ghost,.btn.ghost { background:#e5e7eb; color:var(--text); }
+button.danger { background:var(--danger); }
+button.small, .btn.small { padding:4px 9px; font-size:12px; }
+input,select,textarea { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:100%; background:#fff; }
+textarea { min-height:70px; resize:vertical; }
+label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+.muted { color:var(--muted); }
+.error { color:var(--danger); min-height:18px; margin:8px 0 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+table { table-layout:auto; }
+th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-size:12.5px; vertical-align:top; word-break:break-word; }
+th { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; white-space:nowrap; }
+td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; }
+.table-wrap table { width:100%; }
+.trunc { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cell-sub { display:block; font-size:11px; color:var(--muted); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+.logo { width:32px; height:32px; display:block; flex:none; }
+.login-logo { width:52px; height:52px; display:block; margin-bottom:6px; }
+.login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+.login-card { width:100%; max-width:360px; display:flex; flex-direction:column; gap:12px; }
+header { display:flex; align-items:center; gap:12px; padding:14px 20px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+header .brand { font-weight:700; font-size:16px; }
+header .spacer { flex:1; }
+main { max-width:1200px; margin:0 auto; padding:20px; display:flex; flex-direction:column; gap:16px; }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+.stat .label { font-size:12px; color:var(--muted); }
+.stat .value { font-size:19px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+.stat .value.neg { color:var(--danger); }
+.stat .value.pos { color:var(--ok); }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; }
+.tabs button.active { background:var(--accent); color:#fff; }
+.toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.toolbar h2 { margin-right:auto; }
+.toolbar input { max-width:220px; width:auto; flex:1; }
+.empty { text-align:center; color:var(--muted); padding:24px !important; }
+.row-actions { white-space:nowrap; }
+.row-actions button { padding:3px 7px; font-size:11px; }
+.detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 16px; font-size:13px; }
+.detail-grid .k { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.02em; }
+.detail-grid .v { font-weight:600; word-break:break-word; }
+.detail-card { width:100%; max-width:720px; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+.detail-card table td, .detail-card table th { font-size:12px; padding:5px 6px; }
+.detail-card table td:first-child, .detail-card table td:nth-child(2) { white-space:nowrap; }
+.settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+.settings-grid textarea { min-height:54px; }
+.form-hint { background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:12px; line-height:1.55; padding:8px 10px; border-radius:8px; margin-bottom:12px; }
+.form-hint b { font-weight:700; }
+.rp-group { border:1px solid var(--line); border-radius:10px; margin-bottom:10px; background:#fff; overflow:hidden; }
+.rp-head { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; color:var(--text); padding:10px 12px; border:0; border-radius:0; cursor:pointer; }
+.rp-head:hover { background:#f9fafb; }
+.rp-group.open .rp-head { border-bottom:1px solid var(--line); }
+.rp-arrow { width:14px; flex:none; color:var(--muted); }
+.rp-title { flex:1; min-width:0; display:flex; flex-direction:column; }
+.rp-title b { font-size:13.5px; }
+.rp-nums { display:flex; gap:14px; flex:none; }
+.rp-nums span { display:flex; flex-direction:column; text-align:right; }
+.rp-nums i { font-style:normal; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+.rp-nums b { font-size:12.5px; font-variant-numeric:tabular-nums; }
+.rp-actions { display:inline-flex; gap:4px; flex-wrap:wrap; flex:none; }
+.rp-sec { padding:10px 12px 4px; }
+.rp-sec h3 { font-size:12px; margin:0 0 4px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); font-weight:700; }
+.rp-sec .rp-empty { margin:0 0 8px; font-size:12px; color:var(--muted); }
+.rp-summary-line { padding:8px 12px 10px; font-size:12px; color:var(--muted); border-top:1px dashed var(--line); margin-top:8px; }
+@media (max-width:820px) { .rp-head { flex-wrap:wrap; } .rp-nums { flex-wrap:wrap; gap:8px 12px; } }
+.kasbon-sum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.kasbon-sum .box { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#f9fafb; }
+.kasbon-sum .box .k { font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:2px; }
+.kasbon-sum .box .v { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+.kasbon-verdict { border-radius:8px; padding:9px 12px; font-size:12.5px; line-height:1.5; margin-bottom:12px; border:1px solid; }
+.kasbon-verdict.ok { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
+.kasbon-verdict.warn { background:#fffbeb; border-color:#fde68a; color:#92400e; }
+.kasbon-verdict.over { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+.kasbon-verdict b { font-weight:800; }
+.filterbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; background:#f9fafb; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:10px; }
+.filterbar label { display:inline-flex; align-items:center; gap:6px; margin:0; font-size:12px; color:var(--muted); white-space:nowrap; }
+.filterbar select, .filterbar input[type="date"], .filterbar input[type="text"] { width:auto; height:32px; padding:4px 8px; font-size:12.5px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.filterbar input[type="text"] { flex:1 1 180px; min-width:150px; max-width:260px; }
+.filterbar select { min-width:118px; max-width:190px; }
+.filterbar input[type="date"] { min-width:128px; }
+.filterbar .filter-sep { width:1px; height:22px; background:var(--line); }
+.filterbar .filter-reset { margin-left:auto; }
+.filterbar .filter-count { font-size:12px; color:var(--muted); margin:0 0 8px; }
+.thumb-btn { padding:0; border:1px solid var(--line); border-radius:6px; overflow:hidden; width:34px; height:34px; background:#f3f4f6; display:inline-flex; align-items:center; justify-content:center; cursor:zoom-in; }
+.thumb-btn img { width:100%; height:100%; object-fit:cover; display:block; }
+.thumb-img { max-width:120px; max-height:90px; border-radius:8px; border:1px solid var(--line); cursor:zoom-in; display:block; }
+#photoImg { max-width:100%; max-height:70vh; border-radius:8px; object-fit:contain; background:#111827; }
+.photo-field { display:flex; align-items:center; gap:10px; margin-top:6px; }
+.modal { position:fixed; inset:0; background:rgba(17,24,39,.45); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.modal-card { width:100%; max-width:480px; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+.field { display:flex; flex-direction:column; gap:2px; margin-bottom:10px; }
+.actions { display:flex; justify-content:flex-end; gap:8px; }
+#toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30; }
+#toast.show { opacity:1; }
+#toast.err { background:var(--danger); }
+/* Layar menengah: rapatkan tabel supaya tidak melebar keluar batas */
+@media (max-width:1080px) {
+  th,td { font-size:11px; padding:4px 5px; }
+  /* angka tetap nowrap; tabel scroll horizontal lewat .table-wrap */
+  .toolbar input { max-width:170px; }
+  .rp-nums { gap:8px; }
+  .rp-nums b { font-size:11px; }
+}
+@media (max-width:860px) {
+  header { padding:10px 12px; }
+  .tabs { gap:6px; }
+  .tabs button { padding:7px 11px; font-size:12.5px; }
+  header { padding:10px 12px; gap:8px; }
+  header .brand { white-space:nowrap; font-size:14.5px; }
+  header .user, header #userInfo { font-size:12px; }
+  button, .btn { min-height:40px; padding:9px 13px; }
+  button.small, .btn.small { min-height:34px; padding:6px 10px; }
+  input, select, textarea { font-size:16px; }
+  .filterbar select, .filterbar input { height:36px; font-size:15px; }
+  .detail-grid, .settings-grid { grid-template-columns:1fr; }
+  .modal-card, .detail-card { max-height:94vh; }
+  .stats { gap:8px; }
+  .stat { padding:10px; }
+  .stat .value { font-size:16px; }
+  main { padding:12px; }
+  .toolbar { gap:6px; }
+  .toolbar h2 { flex:1 1 100%; margin-bottom:2px; }
+  .filterbar { padding:7px 8px; gap:6px; }
+  .filterbar .filter-sep { display:none; }
+  .filterbar > input[type="text"] { flex:1 1 100%; width:100%; max-width:none; min-width:0; }
+  .filterbar label { flex:1 1 calc(50% - 8px); min-width:0; white-space:normal; }
+  .filterbar label > span { flex:none; }
+  .filterbar label select, .filterbar label input, .filterbar label input[type="date"], .filterbar label input[type="text"] { flex:1 1 0; width:100%; min-width:0; max-width:none; }
+  .filterbar .filter-reset { margin-left:0; }
+  .rp-title { flex:1 1 calc(100% - 70px); }
+  th,td { font-size:10.5px; padding:3px 4px; }
+  .rp-head { flex-wrap:wrap; }
+  .rp-title { flex:1 1 auto; }
+  .rp-nums { flex:1 1 100%; flex-wrap:wrap; justify-content:flex-start; gap:8px 12px; padding-left:24px; }
+  .rp-nums span { text-align:left; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .kasbon-sum { grid-template-columns:1fr; }
+  .detail-card { max-width:100%; }
+  .detail-card table td:first-child, .detail-card table td:nth-child(2) { white-space:normal; }
+}
+@media (max-width:520px) {
+  .stats { grid-template-columns:1fr; }
+  header .brand { font-size:14px; }
+  .modal, .detail-modal { padding:8px; }
+  .modal-card, .detail-card { padding:12px; }
+  .login { padding:14px; }
+  main { gap:12px; }
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <form id="loginForm" class="card login-card">
+    <div>
+      <img class="login-logo" src="/logo.svg" alt="Logo GetProject">
+      <h1>GetProject</h1>
+      <p class="muted" style="margin:0">Masuk untuk melanjutkan</p>
+    </div>
+    <div><label>Username</label><input name="username" required autocomplete="username"></div>
+    <div><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div>
+    <button type="submit">Masuk</button>
+    <p id="loginError" class="error"></p>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <img class="logo" src="/logo.svg" alt="Logo GetProject">
+    <span class="brand">GetProject</span>
+    <span class="spacer"></span>
+    <span id="userInfo" class="muted"></span>
+    <button id="logoutBtn" class="ghost small">Keluar</button>
+  </header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <h2>Laba &amp; Rasio Keuntungan per Project</h2>
+      <div class="table-wrap" style="margin-top:10px">
+        <table id="projectSummary"></table>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <section class="card" id="moduleView"></section>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden">
+  <form id="modalForm" class="card modal-card">
+    <h2 id="modalTitle"></h2>
+    <div id="modalFields"></div>
+    <p id="modalError" class="error" style="margin:0"></p>
+    <div class="actions">
+      <button type="button" id="cancelBtn" class="ghost">Batal</button>
+      <button type="submit">Simpan</button>
+    </div>
+  </form>
+</div>
+
+<div id="detailModal" class="modal hidden">
+  <div class="card detail-card">
+    <h2 id="detailTitle">Detail Kas Bon</h2>
+    <div id="detailBody"></div>
+    <div class="actions">
+      <button type="button" id="detailCloseBtn" class="ghost">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="photoModal" class="modal hidden">
+  <div class="card detail-card" style="max-width:680px">
+    <h2 id="photoTitle">Foto</h2>
+    <img id="photoImg" src="" alt="Foto bukti">
+    <div class="actions">
+      <a id="photoOpenLink" class="btn ghost" target="_blank" rel="noopener" href="#">Buka di tab baru</a>
+      <button type="button" id="photoCloseBtn" class="ghost">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const fmtMoney = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const fmtNum = new Intl.NumberFormat('id-ID');
+
+const MODULES = {
+  projects: {
+    label: 'Project Masuk',
+    sum: 'value',
+    columns: [
+      { key: 'reg_no', label: 'No. Registrasi' },
+      { key: 'name', label: 'Project / No. PO', sub: 'po_no' },
+      { key: 'client', label: 'Klien', trunc: true },
+      { key: 'pic', label: 'PIC', trunc: true },
+      { key: 'value', label: 'Nilai', type: 'money' },
+      { key: 'letter_date', label: 'Tgl PO' },
+      { key: 'file_name', label: 'Berkas', type: 'file', trunc: true },
+    ],
+    fields: [
+      { key: 'file', label: 'Berkas Penawaran (PDF / DOCX / TXT)', type: 'upload' },
+      { key: 'reg_no', label: 'Nomor Registrasi Project (kode project)', placeholder: 'Kosongkan untuk otomatis, mis. REG-2026-001' },
+      { key: 'po_no', label: 'Nomor PO / Penawaran', required: true },
+      { key: 'letter_date', label: 'Tanggal Penawaran', type: 'date' },
+      { key: 'name', label: 'Nama Project / Perihal', required: true },
+      { key: 'client', label: 'Klien' },
+      { key: 'pic', label: 'Penanggung Jawab Project (PIC)' },
+      { key: 'value', label: 'Nilai Project (Rp)', type: 'number' },
+      { key: 'start_date', label: 'Tanggal Mulai', type: 'date' },
+      { key: 'notes', label: 'Catatan', type: 'textarea' },
+    ],
+    dateKey: 'letter_date',
+    filters: [
+      { key: 'pic', label: 'PIC', type: 'values' },
+    ],
+  },
+  expenses: {
+    label: 'Biaya Operasional',
+    sum: 'amount',
+    columns: [
+      { key: 'date', label: 'Tanggal' },
+      { key: 'project_name', label: 'Project', trunc: true },
+      { key: 'category', label: 'Kategori' },
+      { key: 'description', label: 'Keterangan', trunc: true },
+      { key: 'amount', label: 'Jumlah', type: 'money' },
+      { key: 'kasbon_person', label: 'Dari Kas Bon', trunc: true },
+    ],
+    fields: [
+      { key: 'date', label: 'Tanggal', type: 'date' },
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'kasbon_id', label: 'Dari Kas Bon (opsional — realisasi mengurangi kas bon)', type: 'kasbon' },
+      { key: 'category', label: 'Kategori', type: 'select', options: [['Operasional','Operasional'],['Transport','Transport'],['Sewa','Sewa'],['Utilitas','Utilitas'],['Lainnya','Lainnya']] },
+      { key: 'description', label: 'Keterangan (mis. transport, listrik, sewa)', required: true },
+      { key: 'amount', label: 'Jumlah (Rp)', type: 'number', required: true },
+    ],
+    dateKey: 'date',
+    filters: [
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'category', label: 'Kategori', type: 'values' },
+    ],
+  },
+  purchases: {
+    label: 'Pembelian Barang',
+    sum: 'total',
+    columns: [
+      { key: 'date', label: 'Tanggal' },
+      { key: 'photo', label: 'Foto', type: 'photo' },
+      { key: 'project_name', label: 'Project', trunc: true },
+      { key: 'item', label: 'Barang', trunc: true },
+      { key: 'qty', label: 'Qty', type: 'num' },
+      { key: 'unit_price', label: 'Harga', type: 'money' },
+      { key: 'total', label: 'Total', type: 'money' },
+      { key: 'kasbon_person', label: 'Dari Kas Bon', trunc: true },
+    ],
+    fields: [
+      { key: 'date', label: 'Tanggal', type: 'date' },
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'kasbon_id', label: 'Dari Kas Bon (opsional — realisasi mengurangi kas bon)', type: 'kasbon' },
+      { key: 'photo', label: 'Foto Bukti Pembelian (JPG/PNG/WEBP/GIF, maks 5 MB)', type: 'photo' },
+      { key: 'item', label: 'Nama Barang', required: true },
+      { key: 'qty', label: 'Qty', type: 'number', required: true },
+      { key: 'unit_price', label: 'Harga Satuan (Rp)', type: 'number', required: true },
+      { key: 'supplier', label: 'Supplier' },
+      { key: 'notes', label: 'Catatan', type: 'textarea' },
+    ],
+    dateKey: 'date',
+    filters: [
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'kasbon_id', label: 'Kas Bon', type: 'kasbon' },
+    ],
+  },
+  services: {
+    label: 'Biaya Jasa',
+    sum: 'amount',
+    columns: [
+      { key: 'date', label: 'Tanggal' },
+      { key: 'project_name', label: 'Project', trunc: true },
+      { key: 'service', label: 'Nama Jasa', trunc: true },
+      { key: 'vendor', label: 'Vendor', trunc: true },
+      { key: 'amount', label: 'Nilai', type: 'money' },
+      { key: 'status', label: 'Status' },
+    ],
+    fields: [
+      { key: 'date', label: 'Tanggal', type: 'date' },
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'service', label: 'Nama Jasa', required: true },
+      { key: 'vendor', label: 'Penerima / Vendor' },
+      { key: 'amount', label: 'Nilai (Rp)', type: 'number', required: true },
+      { key: 'status', label: 'Status Bayar', type: 'select', options: [['belum','Belum Bayar'],['lunas','Lunas']] },
+      { key: 'notes', label: 'Catatan', type: 'textarea' },
+    ],
+    dateKey: 'date',
+    filters: [
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'status', label: 'Status Bayar', type: 'options', options: [['belum', 'Belum Bayar'], ['lunas', 'Lunas']] },
+    ],
+  },
+  kasbon: {
+    label: 'Kas Bon',
+    sum: 'remaining',
+    columns: [
+      { key: 'date', label: 'Tanggal' },
+      { key: 'photo', label: 'Foto', type: 'photo' },
+      { key: 'project_name', label: 'Project', trunc: true },
+      { key: 'person', label: 'Penanggung Jawab', trunc: true },
+      { key: 'amount', label: 'Diminta', type: 'money' },
+      { key: 'spent', label: 'Realisasi', type: 'money' },
+      { key: 'remaining', label: 'Sisa', type: 'money' },
+      { key: 'status', label: 'Status' },
+    ],
+    fields: [
+      { key: 'date', label: 'Tanggal', type: 'date' },
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'photo', label: 'Foto Bukti Kas Bon (JPG/PNG/WEBP/GIF, maks 5 MB)', type: 'photo' },
+      { key: 'person', label: 'Nama Penanggung Jawab / Peminjam', required: true },
+      { key: 'amount', label: 'Jumlah Diminta (Rp)', type: 'number', required: true },
+      { key: 'notes', label: 'Catatan', type: 'textarea' },
+    ],
+    dateKey: 'date',
+    formHint: 'Kas bon = uang muka yang diminta PIC ke finance. Saat dibuat, realisasi belum ada. Setelah uang dipakai belanja, catat realisasinya di tab <b>Biaya Operasional</b> atau <b>Pembelian Barang</b> lalu pilih <b>Dari Kas Bon</b> — sisa kas bon berkurang otomatis. Rumus: <b>Sisa = Diminta − Realisasi</b>.',
+    filters: [
+      { key: 'project_id', label: 'Project', type: 'project' },
+      { key: 'status', label: 'Status', type: 'options', options: [['Belum Lunas', 'Belum Lunas'], ['Lunas', 'Lunas']] },
+    ],
+  },
+};
+
+const USERS_MODULE = {
+  label: 'Pengguna',
+  columns: [
+    { key: 'username', label: 'Username' },
+    { key: 'name', label: 'Nama' },
+    { key: 'role', label: 'Role' },
+    { key: 'created_at', label: 'Dibuat' },
+  ],
+  fields: [
+    { key: 'username', label: 'Username', required: true },
+    { key: 'name', label: 'Nama', required: true },
+    { key: 'role', label: 'Role', type: 'select', options: [['admin','Admin — akses penuh'],['manager','Manager — beri disposisi kas bon'],['staff','Staff — input & edit data'],['teknisi','Teknisi — input kas bon setelah disposisi'],['viewer','Viewer — hanya lihat']], required: true },
+    { key: 'password', label: 'Password', type: 'password', required: true },
+  ],
+  formHint: '<b>Admin</b>: semua akses (input, edit, hapus, kelola pengguna, ubah pengaturan).<br><b>Manager</b>: input/edit data + memberi/mencabut disposisi kas bon untuk teknisi; tidak bisa hapus data atau kelola pengguna/pengaturan.<br><b>Staff</b>: input/edit data; tidak bisa hapus data atau beri disposisi.<br><b>Teknisi</b>: hanya bisa input/edit kas bon miliknya setelah mendapat disposisi aktif dari manager; modul lain hanya lihat.<br><b>Viewer</b>: hanya melihat, cetak faktur/realisasi, dan export.',
+};
+
+const SETTINGS_MODULE = {
+  label: 'Pengaturan',
+  fields: [
+    { key: 'company_name', label: 'Nama Perusahaan', placeholder: 'MVP' },
+    { key: 'company_tagline', label: 'Tagline', placeholder: 'Professional Services' },
+    { key: 'company_address', label: 'Alamat', type: 'textarea' },
+    { key: 'company_phone', label: 'Telepon' },
+    { key: 'company_email', label: 'Email' },
+    { key: 'company_npwp', label: 'NPWP' },
+    { key: 'bank_name', label: 'Nama Bank' },
+    { key: 'bank_account', label: 'Nomor Rekening' },
+    { key: 'bank_holder', label: 'Atas Nama Rekening' },
+    { key: 'tax_percent', label: 'PPN (%)', type: 'number', placeholder: '0' },
+    { key: 'payment_terms', label: 'Ketentuan Pembayaran', type: 'textarea' },
+  ],
+};
+
+const state = {
+  user: null,
+  active: 'projects',
+  search: '',
+  filters: {},
+  formFile: { file_name: '', original_name: '' },
+  formPhoto: { name: '', orig: '' },
+  realisasiOpen: {},
+  data: { projects: [], expenses: [], purchases: [], services: [], kasbon: [], users: [], dispositions: [] },
+  summary: null,
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const _pad2 = (n) => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${_pad2(d.getMonth() + 1)}-${_pad2(d.getDate())}`; };
+const can = (perm) => {
+  const perms = state.user && state.user.permissions;
+  if (perms && Object.prototype.hasOwnProperty.call(perms, perm)) return Boolean(perms[perm]);
+  return Boolean(state.user && ['admin', 'manager', 'staff'].includes(state.user.role));
+};
+const canWrite = () => can('projects.write');
+const isAdmin = () => state.user && state.user.role === 'admin';
+const isManager = () => state.user && (state.user.role === 'admin' || state.user.role === 'manager');
+const isTeknisi = () => state.user && state.user.role === 'teknisi';
+const ROLE_LABELS = { admin: 'Admin', manager: 'Manager (disposisi)', staff: 'Staff (input)', teknisi: 'Teknisi (kas bon)', viewer: 'Viewer (hanya lihat)' };
+const myActiveDisposition = () => (state.data.dispositions || []).find((d) => d.user_id === state.user.id && d.is_active) || null;
+const canWriteKasbon = () => canWrite() || (isTeknisi() && Boolean(myActiveDisposition()));
+function dispositionsConfig() {
+  const teknisi = (state.data.users || []).filter((u) => u.role === 'teknisi');
+  return {
+    label: 'Disposisi',
+    fields: [
+      { key: 'user_id', label: 'User Teknisi', type: 'select', required: true, options: teknisi.map((u) => [String(u.id), `${u.name} (@${u.username})`]) },
+      { key: 'amount_limit', label: 'Plafon Kas Bon (Rp) — 0 = tanpa batas', type: 'number' },
+      { key: 'date_from', label: 'Berlaku Mulai', type: 'date' },
+      { key: 'date_to', label: 'Berlaku Sampai', type: 'date' },
+      { key: 'status', label: 'Status', type: 'select', options: [['aktif', 'Aktif'], ['dicabut', 'Dicabut']] },
+      { key: 'note', label: 'Catatan Disposisi', type: 'textarea' },
+    ],
+    formHint: (teknisi.length ? '' : '<b style="color:#b45309">Belum ada user dengan role Teknisi.</b> Buat user teknisi dulu di tab Pengguna (admin).<br>') +
+      'Disposisi = izin manager kepada user teknisi untuk input kas bon. Teknisi tidak bisa input kas bon tanpa disposisi aktif. Plafon 0 = tanpa batas. Satu teknisi hanya boleh punya satu disposisi berstatus aktif.',
+  };
+}
+const moduleConfig = (name) => {
+  if (name === 'users') return USERS_MODULE;
+  if (name === 'settings') return SETTINGS_MODULE;
+  if (name === 'dispositions') return dispositionsConfig();
+  if (name === 'realisasi') return { label: 'Realisasi' };
+  return MODULES[name];
+};
+
+async function api(url, { method = 'GET', body } = {}) {
+  const res = await fetch(url, {
+    method,
+    credentials: 'same-origin',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = text; }
+  if (!res.ok) {
+    if (res.status === 401 && url !== '/api/auth/login' && url !== '/api/auth/me') {
+      showLogin();
+      return { error: 'Sesi berakhir, silakan login lagi' };
+    }
+    return { error: (data && data.error) || `HTTP ${res.status}` };
+  }
+  return data;
+}
+
+function toast(msg, isError) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (isError ? ' err' : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = ''; }, 2500);
+}
+
+// ---------- auth ----------
+function showLogin() {
+  state.user = null;
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+  $('loginError').textContent = '';
+}
+
+async function startApp(user) {
+  state.user = user;
+  state.active = 'projects';
+  state.search = '';
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('userInfo').textContent = `${user.name} · ${ROLE_LABELS[user.role] || user.role}`;
+  await refresh();
+}
+
+$('loginForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const fd = new FormData(ev.target);
+  const res = await api('/api/auth/login', { method: 'POST', body: { username: fd.get('username'), password: fd.get('password') } });
+  if (res.error) { $('loginError').textContent = res.error; return; }
+  await startApp(res.user);
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  await api('/api/auth/logout', { method: 'POST' });
+  showLogin();
+});
+
+// ---------- data ----------
+async function refresh() {
+  const names = Object.keys(MODULES);
+  names.push('dispositions');
+  if (isManager()) names.push('users');
+  if (isAdmin()) names.push('settings');
+  const results = await Promise.all(names.map((n) => api('/api/' + n)));
+  names.forEach((n, i) => {
+    if (n === 'settings') state.data.settings = results[i] && !results[i].error ? results[i] : {};
+    else state.data[n] = Array.isArray(results[i]) ? results[i] : [];
+  });
+  state.summary = await api('/api/summary');
+  renderAll();
+}
+
+function kasbonSpentUsages(kasbonId) {
+  const exp = state.data.expenses.filter((e) => e.kasbon_id === kasbonId).reduce((a, e) => a + (Number(e.amount) || 0), 0);
+  const pur = state.data.purchases.filter((p) => p.kasbon_id === kasbonId)
+    .reduce((a, p) => a + (Number(p.qty) || 0) * (Number(p.unit_price) || 0), 0);
+  return exp + pur;
+}
+
+function decorate(row) {
+  const project = state.data.projects.find((p) => p.id === row.project_id);
+  if ('project_id' in row) row.project_name = project ? `${project.reg_no ? project.reg_no + ' - ' : ''}${project.name}` : '-';
+  if ('kasbon_id' in row) {
+    const k = state.data.kasbon.find((x) => x.id === row.kasbon_id);
+    row.kasbon_person = k ? k.person : '-';
+  }
+  if (state.active === 'purchases') row.total = (Number(row.qty) || 0) * (Number(row.unit_price) || 0);
+  if (state.active === 'kasbon') {
+    // sisa kas bon = diminta - realisasi (operasional + pembelian yg ditandai kas bon ini)
+    row.spent = kasbonSpentUsages(row.id);
+    row.remaining = (Number(row.amount) || 0) - row.spent;
+    row.status = row.remaining <= 0 ? 'Lunas' : 'Belum Lunas';
+  }
+  return row;
+}
+
+// ---------- render ----------
+function renderAll() {
+  renderStats();
+  renderProjectSummary();
+  renderTabs();
+  renderModule();
+}
+
+function renderStats() {
+  const t = (state.summary && state.summary.totals) || {};
+  const cards = [
+    { label: 'Uang Masuk (Nilai PO / Penawaran)', value: t.project_value },
+    { label: 'Pembelian Barang', value: t.purchases_total },
+    { label: 'Biaya Jasa', value: t.services_total },
+    { label: 'Biaya Operasional', value: t.expenses_total },
+    { label: 'Total Uang Keluar', value: t.total_out },
+    { label: 'Laba Bersih', value: t.net, sign: true },
+    { label: 'Rasio Keuntungan (Margin)', value: t.margin, suffix: '%' },
+    { label: 'Kas Bon Belum Kembali (Piutang)', value: t.kasbon_outstanding },
+    { label: 'Biaya Jasa Belum Dibayar', value: t.services_unpaid },
+  ];
+  $('stats').innerHTML = cards.map((c) => {
+    const cls = c.sign ? (Number(c.value) < 0 ? ' neg' : ' pos') : '';
+    const text = c.suffix ? `${Number(c.value || 0).toLocaleString('id-ID')}${c.suffix}` : fmtMoney.format(Number(c.value) || 0);
+    return `<div class="stat"><div class="label">${esc(c.label)}</div><div class="value${cls}">${text}</div></div>`;
+  }).join('');
+}
+
+function renderProjectSummary() {
+  const rows = (state.summary && state.summary.perProject) || [];
+  let html = '<thead><tr><th>Project / No. PO</th><th class="num">Uang Masuk</th><th class="num">Barang</th><th class="num">Jasa</th><th class="num">Operasional</th><th class="num">Total Keluar</th><th class="num">Laba</th><th class="num">Margin</th></tr></thead><tbody>';
+  if (!rows.length) {
+    html += '<tr><td colspan="8" class="empty">Belum ada project</td></tr>';
+  } else {
+    for (const r of rows) {
+      const marginCls = r.margin < 0 ? 'color:var(--danger)' : '';
+      html += `<tr>
+        <td><span class="trunc" title="${esc(r.name)}">${esc(r.reg_no ? r.reg_no + ' - ' : '')}${esc(r.name)}</span><span class="cell-sub">${esc(r.po_no || '')}${r.client ? ' · ' + esc(r.client) : ''}</span></td>
+        <td class="num">${fmtMoney.format(r.value)}</td>
+        <td class="num">${fmtMoney.format(r.purchases)}</td>
+        <td class="num">${fmtMoney.format(r.services)}</td>
+        <td class="num">${fmtMoney.format(r.expenses)}</td>
+        <td class="num">${fmtMoney.format(r.total_out)}</td>
+        <td class="num">${fmtMoney.format(r.net)}</td>
+        <td class="num" style="${marginCls}">${Number(r.margin || 0).toLocaleString('id-ID')}%</td>
+      </tr>`;
+    }
+  }
+  html += '</tbody>';
+  $('projectSummary').innerHTML = html;
+}
+
+// Urutan tab mengikuti alur proses: PO masuk -> kas bon -> realisasi -> laporan
+const TAB_ORDER = ['projects', 'kasbon', 'purchases', 'expenses', 'services', 'realisasi'];
+
+function renderTabs() {
+  const names = TAB_ORDER.slice();
+  if (can('disposition.manage')) names.splice(2, 0, 'dispositions');
+  if (can('users.manage')) names.push('settings', 'users');
+  $('tabs').innerHTML = names.map((n) => {
+    const cls = state.active === n ? 'active' : 'ghost';
+    return `<button type="button" class="${cls}" onclick="setActive('${n}')">${esc(moduleConfig(n).label)}</button>`;
+  }).join('');
+}
+
+function renderSettings() {
+  const cfg = (state.data.settings || {});
+  const fields = SETTINGS_MODULE.fields;
+  let html = `<div class="toolbar"><h2>Pengaturan Perusahaan</h2></div>
+    <p class="muted" style="margin:0 0 12px;font-size:12.5px">Data ini dipakai pada kop dokumen faktur (tombol Faktur di Project Masuk). Kosongkan untuk memakai nilai default.</p>
+    <form id="settingsForm" class="settings-grid">`;
+  for (const f of fields) {
+    const val = cfg[f.key] ?? '';
+    const ph = f.placeholder ? `placeholder="${esc(f.placeholder)}"` : '';
+    if (f.type === 'textarea') html += `<div class="field"><label>${esc(f.label)}</label><textarea name="${f.key}" ${ph}>${esc(val)}</textarea></div>`;
+    else if (f.type === 'number') html += `<div class="field"><label>${esc(f.label)}</label><input type="number" step="any" min="0" max="100" name="${f.key}" value="${esc(val)}" ${ph}></div>`;
+    else html += `<div class="field"><label>${esc(f.label)}</label><input name="${f.key}" value="${esc(val)}" ${ph}></div>`;
+  }
+  html += `<div class="actions" style="grid-column:1/-1"><button type="submit">Simpan Pengaturan</button></div></form>`;
+  $('moduleView').innerHTML = html;
+  $('settingsForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const body = {};
+    for (const f of fields) {
+      const el = $('settingsForm').querySelector(`[name="${f.key}"]`);
+      if (el) body[f.key] = el.value;
+    }
+    const res = await api('/api/settings', { method: 'PUT', body });
+    if (res.error) { toast(res.error, true); return; }
+    state.data.settings = res;
+    toast('Pengaturan disimpan');
+  });
+}
+
+function setActive(name) {
+  state.active = name;
+  state.search = '';
+  state.filters = {};
+  renderTabs();
+  renderModule();
+}
+
+function formatCell(row, col) {
+  let html;
+  if (col.type === 'photo') {
+    if (!row.photo) return '-';
+    const cap = row.item ? (`${row.item}${row.supplier ? ' — ' + row.supplier : ''}`) : (row.person || '');
+    return `<button type="button" class="thumb-btn" title="Klik untuk lihat foto" data-file="${esc(row.photo)}" data-cap="${esc(cap)}" onclick="openPhotoByName(this.dataset.file, this.dataset.cap)"><img src="/api/files/${encodeURIComponent(row.photo)}" alt="foto" loading="lazy"></button>`;
+  }
+  if (col.type === 'file') {
+    html = row.file_name
+      ? `<a href="/api/files/${encodeURIComponent(row.file_name)}" target="_blank" rel="noopener">${esc(row.original_name || row.file_name)}</a>`
+      : '-';
+  } else {
+    const value = row[col.key];
+    if (value === null || value === undefined || value === '') html = '-';
+    else if (col.type === 'money') html = fmtMoney.format(Number(value) || 0);
+    else if (col.type === 'num') html = fmtNum.format(Number(value) || 0);
+    else html = esc(value);
+  }
+  if (col.sub && row[col.sub]) html += `<span class="cell-sub">${esc(row[col.sub])}</span>`;
+  if (col.trunc) return `<span class="trunc" title="${esc(row[col.key] ?? '')}">${html}</span>`;
+  return html;
+}
+
+function filterDefs() {
+  const mod = moduleConfig(state.active);
+  return mod.filters || [];
+}
+
+function applyFilters(rows) {
+  const mod = moduleConfig(state.active);
+  const defs = mod.filters || [];
+  const f = state.filters;
+  return rows.filter((r) => {
+    for (const def of defs) {
+      const v = f[def.key];
+      if (!v) continue;
+      if (def.type === 'project' || def.type === 'kasbon') {
+        if (String(r[def.key] ?? '') !== String(v)) return false;
+      } else if (String(r[def.key] ?? '') !== String(v)) return false;
+    }
+    if (mod.dateKey) {
+      const from = f._from || '';
+      const to = f._to || '';
+      const d = String(r[mod.dateKey] || '');
+      if (from && (!d || d < from)) return false;
+      if (to && (!d || d > to)) return false;
+    }
+    return true;
+  });
+}
+
+function filterBarHtml() {
+  const mod = moduleConfig(state.active);
+  const defs = mod.filters || [];
+  const f = state.filters || {};
+  const hasFilters = defs.length > 0 || Boolean(mod.dateKey);
+  let html = '<div class="filterbar">';
+  html += `<input type="text" id="searchInput" placeholder="Cari di ${esc(mod.label.toLowerCase())}..." value="${esc(state.search)}">`;
+  if (hasFilters) {
+    html += '<span class="filter-sep"></span>';
+    for (const def of defs) {
+      let opts = [];
+      if (def.type === 'options') opts = def.options;
+      else if (def.type === 'project') opts = state.data.projects.map((p) => [String(p.id), `${p.reg_no ? p.reg_no + ' - ' : ''}${p.name}`]);
+      else if (def.type === 'kasbon') opts = state.data.kasbon.map((k) => [String(k.id), `${k.person}${k.date ? ' · ' + k.date : ''}`]);
+      else if (def.type === 'values') {
+        const vals = [...new Set((state.data[state.active] || []).map((r) => r[def.key]).filter((x) => x !== null && x !== undefined && x !== ''))].sort();
+        opts = vals.map((v) => [String(v), String(v)]);
+      }
+      html += `<label><span>${esc(def.label)}</span><select data-fkey="${esc(def.key)}"><option value="">Semua</option>` +
+        opts.map(([v, l]) => `<option value="${esc(v)}"${String(f[def.key] ?? '') === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('') +
+        '</select></label>';
+    }
+    if (mod.dateKey) {
+      html += `<label><span>Tanggal</span><input type="date" data-fdate="from" value="${esc(f._from || '')}" title="Dari tanggal"></label>`;
+      html += `<label><span>s/d</span><input type="date" data-fdate="to" value="${esc(f._to || '')}" title="Sampai tanggal"></label>`;
+    }
+  }
+  const active = Object.values(f).some((v) => v) || state.search.trim() !== '';
+  if (hasFilters && active) html += '<button type="button" class="ghost small filter-reset" onclick="clearFilters()">Reset</button>';
+  html += '</div>';
+  return html;
+}
+
+function clearFilters() {
+  state.filters = {};
+  state.search = '';
+  renderModule();
+}
+
+function realisasiGroups() {
+  const projects = state.data.projects.slice().sort((a, b) => String(b.letter_date || '').localeCompare(String(a.letter_date || '')) || b.id - a.id);
+  const kasbon = state.data.kasbon || [];
+  const purchases = state.data.purchases || [];
+  const expenses = state.data.expenses || [];
+  const services = state.data.services || [];
+  const sum = (rows, f) => rows.reduce((a, r) => a + (Number(f(r)) || 0), 0);
+  const kasbonPerson = (id) => (kasbon.find((k) => k.id === id) || {}).person || '-';
+
+  const build = (p) => {
+    const pid = p ? p.id : null;
+    const mine = (rows) => rows.filter((r) => (r.project_id ?? null) === pid);
+    const krows = mine(kasbon).map((k) => {
+      const spentOps = sum(expenses.filter((e) => e.kasbon_id === k.id), (e) => e.amount);
+      const spentPurch = sum(purchases.filter((x) => x.kasbon_id === k.id), (x) => (Number(x.qty) || 0) * (Number(x.unit_price) || 0));
+      const spent = spentOps + spentPurch;
+      const diff = (Number(k.amount) || 0) - spent; // >0 kurang (sisa), <0 lebih (reimburse)
+      const status = diff > 0 ? 'Kurang / Sisa' : diff < 0 ? 'Lebih (Reimburse)' : 'Pas / Lunas';
+      return { ...k, spentOps, spentPurch, spent, diff, status };
+    });
+    const prows = mine(purchases).map((r) => ({ ...r, total: (Number(r.qty) || 0) * (Number(r.unit_price) || 0), from_kasbon: !!r.kasbon_id, kasbon_person: r.kasbon_id ? kasbonPerson(r.kasbon_id) : '-' }));
+    const erows = mine(expenses).map((e) => ({ ...e, from_kasbon: !!e.kasbon_id, kasbon_person: e.kasbon_id ? kasbonPerson(e.kasbon_id) : '-' }));
+    const srows = mine(services);
+    const value = p ? Number(p.value) || 0 : 0;
+    const g = {
+      key: p ? String(p.id) : 'none',
+      project: p,
+      value,
+      purchases: sum(prows, (r) => r.total),
+      expenses: sum(erows, (r) => r.amount),
+      services: sum(srows, (r) => r.amount),
+      kasbon: sum(krows, (r) => r.amount),
+      kasbon_spent: sum(krows, (r) => r.spent),
+      kasbon_spent_ops: sum(krows, (r) => r.spentOps),
+      kasbon_spent_purch: sum(krows, (r) => r.spentPurch),
+      kasbon_short: sum(krows, (r) => Math.max(0, r.diff)),
+      kasbon_over: sum(krows, (r) => Math.max(0, -r.diff)),
+      expenses_from_kasbon: sum(erows.filter((e) => e.from_kasbon), (e) => e.amount),
+      expenses_other: sum(erows.filter((e) => !e.from_kasbon), (e) => e.amount),
+      purchases_from_kasbon: sum(prows.filter((x) => x.from_kasbon), (x) => x.total),
+      purchases_other: sum(prows.filter((x) => !x.from_kasbon), (x) => x.total),
+      krows, prows, erows, srows,
+    };
+    g.total_out = g.purchases + g.expenses + g.services;
+    g.net = g.value - g.total_out;
+    g.margin = g.value > 0 ? Math.round((g.net / g.value) * 10000) / 100 : 0;
+    return g;
+  };
+
+  const groups = projects.map(build);
+  const projIds = new Set(projects.map((p) => p.id));
+  const rest = [...kasbon, ...purchases, ...expenses, ...services]
+    .filter((r) => r.project_id === null || r.project_id === undefined || !projIds.has(r.project_id));
+  if (rest.length) groups.push(build(null));
+  return groups;
+}
+
+function toggleRealisasi(key) {
+  state.realisasiOpen = state.realisasiOpen || {};
+  state.realisasiOpen[key] = !state.realisasiOpen[key];
+  renderRealisasi();
+}
+
+function setAllRealisasi(openAll) {
+  const open = {};
+  for (const g of realisasiGroups()) open[g.key] = openAll;
+  state.realisasiOpen = open;
+  renderRealisasi();
+}
+
+function realisasiSection(title, count, rowsHtml, emptyText) {
+  return `<div class="rp-sec"><h3>${esc(title)} <span class="muted">(${count})</span></h3>${count ? `<div class="table-wrap"><table>${rowsHtml}</table></div>` : `<p class="rp-empty">${esc(emptyText)}</p>`}</div>`;
+}
+
+function renderRealisasi() {
+  const groups = realisasiGroups();
+  const open = state.realisasiOpen || {};
+  let html = `<div class="toolbar">
+    <h2>Realisasi &amp; Summary per Project</h2>
+    <button type="button" class="ghost small" onclick="setAllRealisasi(true)">Buka semua</button>
+    <button type="button" class="ghost small" onclick="setAllRealisasi(false)">Tutup semua</button>
+  </div>
+  <p class="muted" style="margin:0 0 10px;font-size:12.5px">Ringkasan per nomor registrasi project. Klik baris project untuk buka/tutup rincian: Kas Bon, Pembelian Barang, Biaya Operasional, Biaya Jasa.</p>`;
+
+  if (!groups.length) html += '<p class="empty">Belum ada data</p>';
+
+  for (const g of groups) {
+    const p = g.project;
+    const isOpen = !!open[g.key];
+    const title = p ? `${p.reg_no ? p.reg_no + ' · ' : ''}${p.name}` : 'Tanpa Project';
+    const sub = p
+      ? [p.po_no ? 'No. PO: ' + p.po_no : '', p.client ? 'Klien: ' + p.client : '', p.pic ? 'PIC: ' + p.pic : ''].filter(Boolean).join(' · ')
+      : 'Transaksi tanpa project';
+    let body = '';
+    if (isOpen) {
+      const kHtml = `<thead><tr><th>Tanggal</th><th>Peminjam</th><th class="num">Diminta</th><th class="num">Real. Operasional</th><th class="num">Real. Pembelian</th><th class="num">Total Realisasi</th><th class="num">Sisa (Kurang)</th><th class="num">Kelebihan</th><th>Status</th></tr></thead><tbody>` +
+        g.krows.map((k) => `<tr>
+          <td>${esc(k.date || '-')}</td><td>${esc(k.person)}</td>
+          <td class="num">${fmtMoney.format(k.amount)}</td>
+          <td class="num">${fmtMoney.format(k.spentOps)}</td>
+          <td class="num">${fmtMoney.format(k.spentPurch)}</td>
+          <td class="num">${fmtMoney.format(k.spent)}</td>
+          <td class="num">${k.diff > 0 ? fmtMoney.format(k.diff) : '-'}</td>
+          <td class="num" style="${k.diff < 0 ? 'color:var(--danger)' : ''}">${k.diff < 0 ? fmtMoney.format(-k.diff) : '-'}</td>
+          <td>${esc(k.status)}</td>
+        </tr>`).join('') +
+        '</tbody>';
+      body += realisasiSection('Kas Bon', g.krows.length, kHtml, 'Tidak ada kas bon');
+
+      const pHtml = `<thead><tr><th>Tanggal</th><th>Barang</th><th class="num">Qty</th><th class="num">Harga</th><th class="num">Total</th><th>Supplier</th><th>Kas Bon</th><th>Foto</th></tr></thead><tbody>` +
+        g.prows.map((x) => `<tr>
+          <td>${esc(x.date || '-')}</td>
+          <td><span class="trunc" title="${esc(x.item)}">${esc(x.item)}</span></td>
+          <td class="num">${fmtNum.format(x.qty)}</td>
+          <td class="num">${fmtMoney.format(x.unit_price)}</td>
+          <td class="num">${fmtMoney.format(x.total)}</td>
+          <td>${esc(x.supplier || '-')}</td>
+          <td>${esc(x.kasbon_person)}</td>
+          <td>${x.photo ? `<button type="button" class="thumb-btn" style="width:26px;height:26px" data-file="${esc(x.photo)}" data-cap="${esc(x.item || '')}" onclick="openPhotoByName(this.dataset.file, this.dataset.cap)"><img src="/api/files/${encodeURIComponent(x.photo)}" alt="foto"></button>` : '-'}</td>
+        </tr>`).join('') +
+        '</tbody>';
+      body += realisasiSection('Pembelian Barang', g.prows.length, pHtml, 'Tidak ada pembelian');
+
+      const eHtml = `<thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Kas Bon</th><th class="num">Jumlah</th></tr></thead><tbody>` +
+        g.erows.map((e) => `<tr>
+          <td>${esc(e.date || '-')}</td>
+          <td>${esc(e.category || '-')}</td>
+          <td><span class="trunc" title="${esc(e.description)}">${esc(e.description || '-')}</span></td>
+          <td>${esc(e.kasbon_person)}</td>
+          <td class="num">${fmtMoney.format(e.amount)}</td>
+        </tr>`).join('') +
+        '</tbody>';
+      body += realisasiSection('Biaya Operasional', g.erows.length, eHtml, 'Tidak ada biaya operasional');
+
+      const sHtml = `<thead><tr><th>Tanggal</th><th>Nama Jasa</th><th>Vendor</th><th>Status</th><th class="num">Nilai</th></tr></thead><tbody>` +
+        g.srows.map((v) => `<tr>
+          <td>${esc(v.date || '-')}</td>
+          <td><span class="trunc" title="${esc(v.service)}">${esc(v.service || '-')}</span></td>
+          <td>${esc(v.vendor || '-')}</td>
+          <td>${esc(v.status || '-')}</td>
+          <td class="num">${fmtMoney.format(v.amount)}</td>
+        </tr>`).join('') +
+        '</tbody>';
+      body += realisasiSection('Biaya Jasa', g.srows.length, sHtml, 'Tidak ada biaya jasa');
+
+      body += `<div class="rp-summary-line">
+        Kas Bon Diminta <b>${fmtMoney.format(g.kasbon)}</b> · Realisasi Kas Bon <b>${fmtMoney.format(g.kasbon_spent)}</b> (Operasional ${fmtMoney.format(g.kasbon_spent_ops)} + Pembelian ${fmtMoney.format(g.kasbon_spent_purch)}) ·
+        Sisa (kembali ke finance) <b>${fmtMoney.format(g.kasbon_short)}</b> ·
+        Kelebihan realisasi (reimburse) <b style="${g.kasbon_over > 0 ? 'color:var(--danger)' : ''}">${fmtMoney.format(g.kasbon_over)}</b><br>
+        Biaya Operasional <b>${fmtMoney.format(g.expenses)}</b> (dari Kas Bon ${fmtMoney.format(g.expenses_from_kasbon)} · non Kas Bon ${fmtMoney.format(g.expenses_other)}) ·
+        Pembelian Barang <b>${fmtMoney.format(g.purchases)}</b> (dari Kas Bon ${fmtMoney.format(g.purchases_from_kasbon)} · non Kas Bon ${fmtMoney.format(g.purchases_other)})
+      </div>`;
+    }
+
+    html += `<div class="rp-group${isOpen ? ' open' : ''}">
+      <div class="rp-head" role="button" tabindex="0" onclick="toggleRealisasi('${g.key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRealisasi('${g.key}');}">
+        <span class="rp-arrow">${isOpen ? '▾' : '▸'}</span>
+        <span class="rp-title"><b>${esc(title)}</b><span class="cell-sub">${esc(sub)}</span></span>
+        <span class="rp-nums">
+          <span><i>Uang Masuk</i><b>${fmtMoney.format(g.value)}</b></span>
+          <span><i>Keluar</i><b>${fmtMoney.format(g.total_out)}</b></span>
+          <span><i>Laba</i><b>${fmtMoney.format(g.net)}</b></span>
+          <span><i>Margin</i><b>${Number(g.margin).toLocaleString('id-ID')}%</b></span>
+          <span><i>Kas Bon Sisa / Lebih</i><b>${g.kasbon_over > 0 ? fmtMoney.format(g.kasbon_over) + ' lebih' : g.kasbon_short > 0 ? fmtMoney.format(g.kasbon_short) + ' sisa' : '-'}</b></span>
+        </span>
+        <span class="rp-actions" onclick="event.stopPropagation()">
+          <a class="btn ghost small" href="/api/realisasi/print?project=${encodeURIComponent(g.key)}" target="_blank" rel="noopener">PDF</a>
+          <a class="btn ghost small" href="/api/export/realisasi?project=${encodeURIComponent(g.key)}">Excel</a>
+        </span>
+      </div>
+      ${body}
+    </div>`;
+  }
+  $('moduleView').innerHTML = html;
+}
+
+function teknisiDispositionBanner() {
+  const d = myActiveDisposition();
+  if (!d) {
+    return `<div class="form-hint" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><b>Belum ada disposisi aktif dari manager.</b> Anda belum bisa input kas bon sampai manager memberikan disposisi.</div>`;
+  }
+  const limit = Number(d.amount_limit) || 0;
+  const masa = (d.date_from || d.date_to) ? `${d.date_from || '...'} s/d ${d.date_to || '...'}` : 'tanpa batas tanggal';
+  return `<div class="form-hint"><b>Disposisi aktif dari manager</b>${d.note ? ' — ' + esc(d.note) : ''}<br>Plafon: ${limit > 0 ? fmtMoney.format(limit) : 'Tanpa batas'} · Terpakai: ${fmtMoney.format(d.used || 0)} · Sisa: ${d.remaining === null || d.remaining === undefined ? 'Tanpa batas' : fmtMoney.format(d.remaining)} · Berlaku: ${esc(masa)}<br>Input kas bon akan tercatat atas nama <b>${esc(state.user.name)}</b>.</div>`;
+}
+
+function renderDispositionsView() {
+  const rows = state.data.dispositions || [];
+  const statusLabel = { aktif: 'Aktif', dicabut: 'Dicabut', kadaluarsa: 'Kadaluarsa', 'belum berlaku': 'Belum berlaku' };
+  let html = `<div class="toolbar">
+    <h2>Disposisi Kas Bon</h2>
+    ${can('disposition.manage') ? '<button type="button" onclick="openForm()">Beri Disposisi</button>' : ''}
+  </div>
+  <p class="muted" style="margin:0 0 10px;font-size:12.5px">Disposisi adalah izin manager kepada user <b>teknisi</b> untuk input kas bon. Teknisi tidak bisa input kas bon sebelum ada disposisi aktif. Satu teknisi hanya boleh punya satu disposisi berstatus aktif.</p>
+  <div class="table-wrap"><table><thead><tr>
+    <th>Teknisi</th><th class="num">Plafon</th><th class="num">Terpakai</th><th class="num">Sisa</th><th>Berlaku</th><th>Status</th><th>Catatan</th><th>Aksi</th>
+  </tr></thead><tbody>`;
+  if (!rows.length) {
+    html += '<tr><td colspan="8" class="empty">Belum ada disposisi</td></tr>';
+  } else {
+    for (const d of rows) {
+      const limit = Number(d.amount_limit) || 0;
+      const e = d.effective_status || d.status;
+      const style = e === 'aktif' ? ' style="color:var(--ok);font-weight:700"' : e === 'dicabut' ? ' style="color:var(--danger)"' : ' style="color:var(--muted)"';
+      const actions = [];
+      if (can('disposition.manage')) {
+        actions.push(`<button type="button" class="ghost small" onclick="openForm(${d.id})">Edit</button>`);
+        if (d.status === 'aktif') actions.push(`<button type="button" class="ghost small" onclick="revokeDisposition(${d.id})">Cabut</button>`);
+      }
+      if (can('disposition.delete')) actions.push(`<button type="button" class="danger small" onclick="removeRecord(${d.id})">Hapus</button>`);
+      html += `<tr>
+        <td>${esc(d.user_name || '-')}<span class="cell-sub">@${esc(d.username || '')}</span></td>
+        <td class="num">${limit > 0 ? fmtMoney.format(limit) : 'Tanpa batas'}</td>
+        <td class="num">${fmtMoney.format(d.used || 0)}</td>
+        <td class="num">${d.remaining === null || d.remaining === undefined ? '—' : fmtMoney.format(d.remaining)}</td>
+        <td>${esc([d.date_from, d.date_to].filter(Boolean).join(' s/d ') || 'Tanpa batas')}</td>
+        <td${style}>${esc(statusLabel[e] || e)}</td>
+        <td><span class="trunc" title="${esc(d.note || '')}">${esc(d.note || '-')}</span></td>
+        <td class="row-actions">${actions.join(' ')}</td>
+      </tr>`;
+    }
+  }
+  html += '</tbody></table></div>';
+  $('moduleView').innerHTML = html;
+}
+
+async function revokeDisposition(id) {
+  if (!confirm('Cabut disposisi ini? Teknisi tidak bisa input kas bon sampai diberi disposisi baru.')) return;
+  const res = await api(`/api/dispositions/${id}`, { method: 'PUT', body: { status: 'dicabut' } });
+  if (res.error) { toast(res.error, true); return; }
+  await refresh();
+  toast('Disposisi dicabut');
+}
+
+function renderModule() {
+  if (state.active === 'settings') return renderSettings();
+  if (state.active === 'realisasi') return renderRealisasi();
+  if (state.active === 'dispositions') return renderDispositionsView();
+  const mod = moduleConfig(state.active);
+  const q = state.search.trim().toLowerCase();
+  const allRows = (state.data[state.active] || []).map((r) => decorate({ ...r }));
+  const rows = applyFilters(allRows)
+    .filter((r) => !q || mod.columns.some((c) => String(r[c.key] ?? '').toLowerCase().includes(q)));
+  const isKasbon = state.active === 'kasbon';
+  const editable = isKasbon ? canWriteKasbon() : canWrite();
+  const isProjects = state.active === 'projects';
+  const showActions = editable || isKasbon || isProjects;
+  const cols = mod.columns;
+
+  let html = `<div class="toolbar">
+    <h2>${esc(mod.label)}</h2>
+    ${editable ? '<button type="button" onclick="openForm()">Tambah</button>' : ''}
+    ${state.active !== 'users' ? `<a class="btn ghost" href="/api/export/${state.active}">Export CSV</a>` : ''}
+  </div>`;
+  if (isKasbon && isTeknisi()) html += teknisiDispositionBanner();
+  if (state.active === 'users') html += '<div class="form-hint"><b>Batasan akses:</b> Admin = semua akses · Manager = input/edit data + disposisi kas bon (tanpa hapus) · Staff = input/edit data (tanpa hapus/disposisi) · Teknisi = hanya input kas bon miliknya setelah disposisi aktif · Viewer = hanya lihat/cetak/export. Pengguna baru hanya bisa dibuat Admin.</div>';
+  html += filterBarHtml();
+  if (Object.values(state.filters || {}).some((v) => v) || q) {
+    html += `<p class="filter-count">Menampilkan ${rows.length} dari ${allRows.length} baris</p>`;
+  }
+
+  html += '<div class="table-wrap"><table><thead><tr>' +
+    cols.map((c) => `<th${c.type === 'money' || c.type === 'num' ? ' class="num"' : ''}>${esc(c.label)}</th>`).join('') +
+    (showActions ? '<th>Aksi</th>' : '') + '</tr></thead><tbody>';
+
+  if (!rows.length) {
+    html += `<tr><td colspan="${cols.length + (showActions ? 1 : 0)}" class="empty">Belum ada data</td></tr>`;
+  } else {
+    for (const r of rows) {
+      const actions = [];
+      if (isProjects) actions.push(`<a class="btn small" href="/api/projects/${r.id}/invoice" target="_blank" rel="noopener">Faktur</a>`);
+      if (isKasbon) actions.push(`<button type="button" class="small" onclick="openKasbonDetail(${r.id})">Detail</button>`);
+      const canEditRow = editable && (!isTeknisi() || (isKasbon && r.created_by === state.user.id));
+      if (canEditRow) {
+        actions.push(`<button type="button" class="ghost small" onclick="openForm(${r.id})">Edit</button>`);
+      }
+      if (can('data.delete')) {
+        actions.push(`<button type="button" class="danger small" onclick="removeRecord(${r.id})">Hapus</button>`);
+      }
+      html += '<tr>' + cols.map((c) =>
+        `<td${c.type === 'money' || c.type === 'num' ? ' class="num"' : ''}>${formatCell(r, c)}</td>`).join('') +
+        (showActions ? `<td class="row-actions">${actions.join(' ')}</td>` : '') +
+        '</tr>';
+    }
+  }
+  html += '</tbody></table></div>';
+
+  if (mod.sum && rows.length) {
+    const total = rows.reduce((acc, r) => acc + (Number(r[mod.sum]) || 0), 0);
+    html += `<p style="margin:12px 0 0;text-align:right"><strong>Total: ${fmtMoney.format(total)}</strong></p>`;
+  }
+
+  $('moduleView').innerHTML = html;
+  for (const sel of $('moduleView').querySelectorAll('select[data-fkey]')) {
+    sel.addEventListener('change', () => {
+      state.filters[sel.dataset.fkey] = sel.value;
+      renderModule();
+    });
+  }
+  for (const inp of $('moduleView').querySelectorAll('input[data-fdate]')) {
+    inp.addEventListener('change', () => {
+      state.filters[inp.dataset.fdate === 'from' ? '_from' : '_to'] = inp.value;
+      renderModule();
+    });
+  }
+  const searchEl = $('searchInput');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      state.search = searchEl.value;
+      const pos = searchEl.selectionStart;
+      renderModule();
+      const el = $('searchInput');
+      el.focus();
+      el.setSelectionRange(pos, pos);
+    });
+  }
+}
+
+// ---------- berkas penawaran ----------
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(new Error('Gagal membaca file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleLetterUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const status = $('letterStatus');
+  if (file.size > 10 * 1024 * 1024) {
+    status.textContent = 'Ukuran berkas maksimal 10 MB';
+    input.value = '';
+    return;
+  }
+  status.textContent = 'Membaca berkas...';
+  let base64;
+  try { base64 = await fileToBase64(file); } catch (e) { status.textContent = e.message; return; }
+  const res = await api('/api/letters/parse', { method: 'POST', body: { filename: file.name, content_base64: base64 } });
+  if (res.error) {
+    status.textContent = 'Gagal: ' + res.error;
+    toast(res.error, true);
+    return;
+  }
+  state.formFile = { file_name: res.file_name, original_name: res.original_name };
+  const ex = res.extracted || {};
+  const fill = (key, val) => {
+    const el = $('modalFields').querySelector(`[name="${key}"]`);
+    if (el && val !== undefined && val !== null && val !== '') el.value = val;
+  };
+  fill('reg_no', ex.reg_no);
+  fill('po_no', ex.nomor);
+  fill('letter_date', ex.tanggal);
+  fill('name', ex.perihal);
+  fill('client', ex.klien);
+  if (ex.nilai !== null && ex.nilai !== undefined) fill('value', ex.nilai);
+  const parts = [];
+  if (ex.reg_no) parts.push('no. registrasi: ' + ex.reg_no);
+  if (ex.nomor) parts.push('nomor PO: ' + ex.nomor);
+  if (ex.tanggal) parts.push('tanggal: ' + ex.tanggal);
+  if (ex.perihal) parts.push('perihal: ' + ex.perihal);
+  if (ex.klien) parts.push('klien: ' + ex.klien);
+  if (ex.nilai !== null && ex.nilai !== undefined) parts.push('nilai: ' + fmtMoney.format(ex.nilai));
+  status.textContent = parts.length
+    ? `Terbaca dari surat (${parts.join(' · ')}). Periksa dan lengkapi manual bila perlu.`
+    : 'Isi surat tidak terbaca otomatis. Isi nomor registrasi dan data lain secara manual.';
+}
+
+async function handlePhotoUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const status = $('photoStatus');
+  if (!status) return;
+  if (file.size > 5 * 1024 * 1024) {
+    status.innerHTML = '<span style="color:var(--danger)">Ukuran foto maksimal 5 MB</span>';
+    input.value = '';
+    return;
+  }
+  status.innerHTML = '<span class="muted">Mengunggah foto...</span>';
+  let base64;
+  try { base64 = await fileToBase64(file); } catch (e) { status.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; return; }
+  const res = await api('/api/files', { method: 'POST', body: { filename: file.name, content_base64: base64 } });
+  if (res.error) {
+    status.innerHTML = `<span style="color:var(--danger)">Gagal: ${esc(res.error)}</span>`;
+    toast(res.error, true);
+    return;
+  }
+  state.formPhoto = { name: res.file_name, orig: res.original_name };
+  status.innerHTML = `<button type="button" class="thumb-btn" data-file="${esc(res.file_name)}" data-cap="Foto" onclick="openPhotoByName(this.dataset.file, this.dataset.cap)"><img src="/api/files/${encodeURIComponent(res.file_name)}" alt="foto"></button><span>${esc(res.original_name)} — tersimpan</span>`;
+}
+
+// ---------- form ----------
+function openForm(id) {
+  const mod = moduleConfig(state.active);
+  const rec = id ? (state.data[state.active] || []).find((r) => r.id === id) || {} : {};
+  state.formFile = { file_name: rec.file_name || '', original_name: rec.original_name || '' };
+  state.formPhoto = { name: rec.photo || '', orig: rec.photo_name || '' };
+  $('modalTitle').textContent = (id ? 'Edit ' : 'Tambah ') + mod.label;
+  $('modalError').textContent = '';
+  $('modalForm').dataset.id = id || '';
+
+  const teknisiKasbon = state.active === 'kasbon' && isTeknisi();
+  const hintHtml = (mod.formHint ? `<div class="form-hint">${mod.formHint}</div>` : '') + (teknisiKasbon ? teknisiDispositionBanner() : '');
+  $('modalFields').innerHTML = hintHtml + mod.fields.map((f) => {
+    let val = rec[f.key] ?? '';
+    if (teknisiKasbon && f.key === 'person') val = state.user.name;
+    const req = f.required && !(id && f.type === 'password') ? 'required' : '';
+    if (f.type === 'upload') {
+      const existing = state.formFile.original_name
+        ? `Berkas tersimpan: ${esc(state.formFile.original_name)}`
+        : 'Belum ada berkas';
+      return `<div class="field">
+        <label>${esc(f.label)}</label>
+        <input type="file" name="${f.key}" accept=".pdf,.docx,.txt,.md,.csv">
+        <div id="letterStatus" class="muted" style="font-size:12px;word-break:break-word">${existing}</div>
+      </div>`;
+    }
+    if (f.type === 'select') {
+      return `<div class="field"><label>${esc(f.label)}</label><select name="${f.key}" ${req}>` +
+        f.options.map(([v, l]) => `<option value="${esc(v)}"${String(val) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('') +
+        '</select></div>';
+    }
+    if (f.type === 'photo') {
+      const saved = state.formPhoto.name
+        ? `<button type="button" class="thumb-btn" data-file="${esc(state.formPhoto.name)}" data-cap="Foto" onclick="openPhotoByName(this.dataset.file, this.dataset.cap)"><img src="/api/files/${encodeURIComponent(state.formPhoto.name)}" alt="foto"></button><span>${esc(state.formPhoto.orig || 'Foto tersimpan')}</span>`
+        : '<span class="muted">Belum ada foto</span>';
+      return `<div class="field"><label>${esc(f.label)}</label><input type="file" name="${f.key}" accept="image/jpeg,image/png,image/webp,image/gif"><div id="photoStatus" class="photo-field">${saved}</div></div>`;
+    }
+    if (f.type === 'kasbon') {
+      const opts = state.data.kasbon.map((k) => {
+        const sisa = (Number(k.amount) || 0) - kasbonSpentUsages(k.id);
+        const prj = state.data.projects.find((x) => x.id === k.project_id);
+        const label = `${k.person}${prj ? ' (' + prj.name + ')' : ''} — sisa ${fmtMoney.format(sisa)}`;
+        return `<option value="${k.id}"${Number(val) === k.id ? ' selected' : ''}>${esc(label)}</option>`;
+      }).join('');
+      return `<div class="field"><label>${esc(f.label)}</label><select name="${f.key}"><option value="">— Tanpa kas bon —</option>${opts}</select></div>`;
+    }
+    if (f.type === 'project') {
+      const opts = state.data.projects.map((p) =>
+        `<option value="${p.id}"${Number(val) === p.id ? ' selected' : ''}>${esc((p.reg_no ? p.reg_no + ' - ' : '') + p.name)}</option>`).join('');
+      return `<div class="field"><label>${esc(f.label)}</label><select name="${f.key}"><option value="">— Tanpa project —</option>${opts}</select></div>`;
+    }
+    if (f.type === 'textarea') {
+      return `<div class="field"><label>${esc(f.label)}</label><textarea name="${f.key}">${esc(val)}</textarea></div>`;
+    }
+    if (f.type === 'password') {
+      return `<div class="field"><label>${esc(f.label)}${id ? ' (kosongkan jika tidak diubah)' : ''}</label><input type="password" name="${f.key}" ${req} autocomplete="new-password"></div>`;
+    }
+    if (f.type === 'date') {
+      const v = val || (id ? '' : today());
+      return `<div class="field"><label>${esc(f.label)}</label><input type="date" name="${f.key}" value="${esc(v)}"></div>`;
+    }
+    if (f.type === 'number') {
+      return `<div class="field"><label>${esc(f.label)}</label><input type="number" step="any" min="0" name="${f.key}" value="${esc(val)}" ${req}></div>`;
+    }
+    if (teknisiKasbon && f.key === 'person') {
+      return `<div class="field"><label>${esc(f.label)} (terkunci: user teknisi)</label><input name="person" value="${esc(state.user.name)}" readonly></div>`;
+    }
+    const ph = f.placeholder ? `placeholder="${esc(f.placeholder)}"` : '';
+    return `<div class="field"><label>${esc(f.label)}</label><input name="${f.key}" value="${esc(val)}" ${ph} ${req}></div>`;
+  }).join('');
+
+  const uploadInput = $('modalFields').querySelector('input[type="file"][name="file"]');
+  if (uploadInput) uploadInput.addEventListener('change', () => handleLetterUpload(uploadInput));
+  const photoInput = $('modalFields').querySelector('input[type="file"][name="photo"]');
+  if (photoInput) photoInput.addEventListener('change', () => handlePhotoUpload(photoInput));
+
+  if (state.active === 'kasbon' && !isTeknisi()) {
+    const projectSel = $('modalFields').querySelector('[name="project_id"]');
+    const personInput = $('modalFields').querySelector('[name="person"]');
+    if (projectSel && personInput) {
+      projectSel.addEventListener('change', () => {
+        const prj = state.data.projects.find((x) => x.id === Number(projectSel.value));
+        const pics = state.data.projects.map((x) => x.pic).filter(Boolean);
+        if (prj && prj.pic && (!personInput.value.trim() || pics.includes(personInput.value.trim()))) {
+          personInput.value = prj.pic;
+        }
+      });
+    }
+  }
+
+  $('modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  $('modal').classList.add('hidden');
+  $('modalForm').dataset.id = '';
+}
+
+function openPhotoByName(fileName, caption) {
+  if (!fileName) return;
+  $('photoImg').src = `/api/files/${encodeURIComponent(fileName)}`;
+  $('photoOpenLink').href = `/api/files/${encodeURIComponent(fileName)}`;
+  $('photoTitle').textContent = caption ? `Foto — ${caption}` : 'Foto';
+  $('photoModal').classList.remove('hidden');
+}
+
+function closePhoto() {
+  $('photoModal').classList.add('hidden');
+  $('photoImg').src = '';
+  $('photoModal').querySelector('.detail-card').scrollTop = 0;
+}
+
+$('photoCloseBtn').addEventListener('click', closePhoto);
+$('photoModal').addEventListener('click', (ev) => { if (ev.target === $('photoModal')) closePhoto(); });
+
+function openKasbonDetail(id) {
+  const k = state.data.kasbon.find((x) => x.id === id);
+  if (!k) return;
+  const prj = state.data.projects.find((p) => p.id === k.project_id);
+  const exp = state.data.expenses.filter((e) => e.kasbon_id === id);
+  const pur = state.data.purchases.filter((p) => p.kasbon_id === id);
+  const spentExp = exp.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+  const spentPur = pur.reduce((a, p) => a + (Number(p.qty) || 0) * (Number(p.unit_price) || 0), 0);
+  const spent = spentExp + spentPur;
+  const sisa = (Number(k.amount) || 0) - spent;
+  const projectLabel = (pid) => {
+    const p = state.data.projects.find((x) => x.id === pid);
+    return p ? `${p.reg_no ? p.reg_no + ' - ' : ''}${p.name}` : '-';
+  };
+
+  const diminta = Number(k.amount) || 0;
+  const over = sisa < 0 ? Math.abs(sisa) : 0;
+  const verdict = sisa > 0
+    ? { cls: 'warn', text: `<b>Sisa kas bon ${fmtMoney.format(sisa)}</b> — uang muka yang belum terpakai. Kembalikan ke finance.` }
+    : sisa < 0
+      ? { cls: 'over', text: `<b>Kelebihan realisasi ${fmtMoney.format(over)}</b> — pengeluaran melebihi kas bon. Selisih perlu diganti ke PIC (reimburse).` }
+      : { cls: 'ok', text: `<b>Lunas</b> — total realisasi sama dengan jumlah kas bon. Tidak ada sisa yang perlu dikembalikan.` };
+
+  $('detailTitle').textContent = `Detail Kas Bon — ${k.person}`;
+  let html = `<div class="kasbon-sum">
+    <div class="box"><div class="k">Kas Bon Diminta</div><div class="v">${fmtMoney.format(diminta)}</div></div>
+    <div class="box"><div class="k">Total Realisasi</div><div class="v">${fmtMoney.format(spent)}</div></div>
+    <div class="box"><div class="k">${sisa < 0 ? 'Kelebihan Realisasi' : 'Sisa Kas Bon'}</div><div class="v" style="${sisa < 0 ? 'color:var(--danger)' : sisa > 0 ? 'color:#b45309' : 'color:var(--ok)'}">${fmtMoney.format(Math.abs(sisa))}</div></div>
+  </div>
+  <div class="kasbon-verdict ${verdict.cls}">${verdict.text}</div>
+  <div class="detail-grid">
+    <div><div class="k">Project</div><div class="v">${esc(prj ? (prj.reg_no ? prj.reg_no + ' - ' : '') + prj.name : '-')}</div></div>
+    <div><div class="k">No. PO / Penawaran</div><div class="v">${esc(prj && prj.po_no ? prj.po_no : '-')}</div></div>
+    <div><div class="k">Penanggung Jawab / Peminjam</div><div class="v">${esc(k.person)}</div></div>
+    <div><div class="k">Tanggal</div><div class="v">${esc(k.date || '-')}</div></div>
+    <div><div class="k">Jumlah Diminta</div><div class="v">${fmtMoney.format(k.amount)}</div></div>
+    <div><div class="k">Rincian Realisasi</div><div class="v">Operasional ${fmtMoney.format(spentExp)} · Pembelian ${fmtMoney.format(spentPur)}</div></div>
+    ${k.notes ? `<div style="grid-column:1/-1"><div class="k">Catatan</div><div class="v">${esc(k.notes)}</div></div>` : ''}
+    ${k.photo ? `<div style="grid-column:1/-1"><div class="k">Foto Bukti Kas Bon</div><button type="button" class="thumb-btn" style="width:90px;height:68px" data-file="${esc(k.photo)}" data-cap="${esc('Kas Bon ' + k.person)}" onclick="openPhotoByName(this.dataset.file, this.dataset.cap)"><img src="/api/files/${encodeURIComponent(k.photo)}" alt="foto"></button></div>` : ''}
+  </div>`;
+
+  html += `<h2 style="font-size:14px;margin-top:4px">Rincian Realisasi (${exp.length + pur.length} transaksi)</h2>`;
+  html += '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Project</th><th>Foto</th><th class="num">Jumlah</th></tr></thead><tbody>';
+  if (!exp.length && !pur.length) {
+    html += '<tr><td colspan="6" class="empty">Belum ada realisasi dari kas bon ini</td></tr>';
+  } else {
+    const lines = [
+      ...exp.map((e) => ({ date: e.date, jenis: 'Operasional' + (e.category ? ' · ' + e.category : ''), uraian: e.description, project_id: e.project_id, amount: Number(e.amount) || 0, photo: '' })),
+      ...pur.map((p) => ({ date: p.date, jenis: 'Pembelian', uraian: `${p.item} (${fmtNum.format(p.qty)} × ${fmtMoney.format(p.unit_price)})`, project_id: p.project_id, amount: (Number(p.qty) || 0) * (Number(p.unit_price) || 0), photo: p.photo || '', cap: p.item || '' })),
+    ].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    for (const l of lines) {
+      const photoCell = l.photo
+        ? `<button type="button" class="thumb-btn" style="width:28px;height:28px" data-file="${esc(l.photo)}" data-cap="${esc(l.cap || '')}" onclick="openPhotoByName(this.dataset.file, this.dataset.cap)"><img src="/api/files/${encodeURIComponent(l.photo)}" alt="foto"></button>`
+        : '-';
+      html += `<tr><td>${esc(l.date || '-')}</td><td>${esc(l.jenis)}</td><td>${esc(l.uraian || '-')}</td><td><span class="trunc" title="${esc(projectLabel(l.project_id))}">${esc(projectLabel(l.project_id))}</span></td><td>${photoCell}</td><td class="num">${fmtMoney.format(l.amount)}</td></tr>`;
+    }
+    html += `<tr><td colspan="5" style="text-align:right"><strong>Total Realisasi</strong></td><td class="num"><strong>${fmtMoney.format(spent)}</strong></td></tr>`;
+  }
+  html += '</tbody></table></div>';
+  $('detailBody').innerHTML = html;
+  $('detailModal').classList.remove('hidden');
+}
+
+function closeDetail() {
+  $('detailModal').classList.add('hidden');
+}
+
+$('detailCloseBtn').addEventListener('click', closeDetail);
+$('detailModal').addEventListener('click', (ev) => { if (ev.target === $('detailModal')) closeDetail(); });
+
+$('cancelBtn').addEventListener('click', closeModal);
+$('modal').addEventListener('click', (ev) => { if (ev.target === $('modal')) closeModal(); });
+
+$('modalForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const mod = moduleConfig(state.active);
+  const body = {};
+  for (const f of mod.fields) {
+    if (f.type === 'upload') continue;
+    const el = $('modalFields').querySelector(`[name="${f.key}"]`);
+    if (el) body[f.key] = el.value;
+  }
+  if (state.active === 'projects') {
+    body.file_name = state.formFile.file_name;
+    body.original_name = state.formFile.original_name;
+  }
+  if (mod.fields.some((f) => f.type === 'photo')) {
+    body.photo = state.formPhoto.name;
+    body.photo_name = state.formPhoto.orig;
+  }
+  const id = $('modalForm').dataset.id;
+  const res = await api(`/api/${state.active}${id ? '/' + id : ''}`, { method: id ? 'PUT' : 'POST', body });
+  if (res.error) { $('modalError').textContent = res.error; return; }
+  const wasEdit = Boolean(id);
+  closeModal();
+  await refresh();
+  toast(wasEdit ? 'Data diperbarui' : 'Data ditambahkan');
+});
+
+async function removeRecord(id) {
+  const mod = moduleConfig(state.active);
+  if (!confirm(`Hapus data ini?`)) return;
+  const res = await api(`/api/${state.active}/${id}`, { method: 'DELETE' });
+  if (res.error) { toast(res.error, true); return; }
+  await refresh();
+  toast('Data dihapus');
+}
+
+// ---------- boot ----------
+(async function boot() {
+  const me = await api('/api/auth/me');
+  if (me && me.user) await startApp(me.user);
+  else showLogin();
+})();
+</script>
+</body>
+</html>
