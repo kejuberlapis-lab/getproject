@@ -47,6 +47,9 @@ main { max-width:1200px; margin:0 auto; padding:20px; display:flex; flex-directi
 .stat .value.neg { color:var(--danger); }
 .stat .value.pos { color:var(--ok); }
 .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+.topnav { background:var(--card); border-bottom:1px solid var(--line); padding:10px 20px; position:sticky; top:61px; z-index:4; }
+.dashboard-view { display:flex; flex-direction:column; gap:16px; }
+.dashboard-view .card { margin:0; }
 .tabs button.active { background:var(--accent); color:#fff; }
 .toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
 .toolbar h2 { margin-right:auto; }
@@ -120,6 +123,7 @@ main { max-width:1200px; margin:0 auto; padding:20px; display:flex; flex-directi
   .rp-nums b { font-size:11px; }
 }
 @media (max-width:860px) {
+  .topnav { padding:8px 12px; position:static; }
   header { padding:10px 12px; }
   .tabs { gap:6px; }
   .tabs button { padding:7px 11px; font-size:12.5px; }
@@ -190,16 +194,19 @@ main { max-width:1200px; margin:0 auto; padding:20px; display:flex; flex-directi
     <span id="userInfo" class="muted"></span>
     <button id="logoutBtn" class="ghost small">Keluar</button>
   </header>
+  <nav class="tabs topnav" id="tabs"></nav>
   <main>
-    <div class="stats" id="stats"></div>
-    <div class="card">
-      <h2>Laba &amp; Rasio Keuntungan per Project</h2>
-      <div class="table-wrap" style="margin-top:10px">
-        <table id="projectSummary"></table>
+    <div id="dashboardView" class="dashboard-view">
+      <div class="toolbar" style="margin-bottom:0"><h2>Dashboard</h2></div>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <h2>Laba &amp; Rasio Keuntungan per Project</h2>
+        <div class="table-wrap" style="margin-top:10px">
+          <table id="projectSummary"></table>
+        </div>
       </div>
     </div>
-    <nav class="tabs" id="tabs"></nav>
-    <section class="card" id="moduleView"></section>
+    <section class="card hidden" id="moduleView"></section>
   </main>
 </div>
 
@@ -462,6 +469,7 @@ function dispositionsConfig() {
   };
 }
 const moduleConfig = (name) => {
+  if (name === 'dashboard') return { label: 'Dashboard' };
   if (name === 'users') return USERS_MODULE;
   if (name === 'settings') return SETTINGS_MODULE;
   if (name === 'dispositions') return dispositionsConfig();
@@ -507,7 +515,7 @@ function showLogin() {
 
 async function startApp(user) {
   state.user = user;
-  state.active = 'projects';
+  state.active = 'dashboard';
   state.search = '';
   $('login').classList.add('hidden');
   $('app').classList.remove('hidden');
@@ -620,11 +628,11 @@ function renderProjectSummary() {
 }
 
 // Urutan tab mengikuti alur proses: PO masuk -> kas bon -> realisasi -> laporan
-const TAB_ORDER = ['projects', 'kasbon', 'purchases', 'expenses', 'services', 'realisasi'];
+const TAB_ORDER = ['dashboard', 'projects', 'kasbon', 'purchases', 'expenses', 'services', 'realisasi'];
 
 function renderTabs() {
   const names = TAB_ORDER.slice();
-  if (can('disposition.manage')) names.splice(2, 0, 'dispositions');
+  if (can('disposition.manage')) names.splice(3, 0, 'dispositions');
   if (can('users.manage')) names.push('settings', 'users');
   $('tabs').innerHTML = names.map((n) => {
     const cls = state.active === n ? 'active' : 'ghost';
@@ -994,6 +1002,10 @@ async function revokeDisposition(id) {
 }
 
 function renderModule() {
+  const isDashboard = state.active === 'dashboard';
+  $('dashboardView').classList.toggle('hidden', !isDashboard);
+  $('moduleView').classList.toggle('hidden', isDashboard);
+  if (isDashboard) { $('moduleView').innerHTML = ''; return; }
   if (state.active === 'settings') return renderSettings();
   if (state.active === 'realisasi') return renderRealisasi();
   if (state.active === 'dispositions') return renderDispositionsView();

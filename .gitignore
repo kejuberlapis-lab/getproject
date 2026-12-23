@@ -7,3 +7,7 @@ getproject-production.zip
 getproject.zip
 getproject/
 uploads/
+data-prod.db
+data-prod.db-wal
+data-prod.db-shm
+uploads-prod/
